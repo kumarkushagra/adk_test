@@ -1,8 +1,11 @@
 from google.adk.agents.llm_agent import Agent
-from .triton_llm import TritonQwenLlm
+from google.adk.models.lite_llm import LiteLlm
 
 root_agent = Agent(
-    model=TritonQwenLlm(model='qwen'),
+    model=LiteLlm(
+        model="ollama_chat/qwen3.5:9b",
+        api_base="http://localhost:11434",
+    ),
     name='root_agent',
     description='A helpful assistant for user questions.',
     instruction='Answer user questions to the best of your knowledge',
