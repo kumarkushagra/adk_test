@@ -25,7 +25,6 @@ MEDICAL_KEYWORDS = (
     "diarrhea",
     "fever",
     "pain",
-    "doctor",
     "prescription",
 )
 
@@ -72,6 +71,9 @@ def pre_llm_guardrail(
 def post_llm_guardrail(callback_context: CallbackContext, llm_response: LlmResponse) -> Optional[LlmResponse]:
     """Append a medical disclaimer if the response discusses health/medications."""
     if not llm_response.content or not llm_response.content.parts:
+        return None
+
+    if any(p.function_call for p in llm_response.content.parts):
         return None
 
     text_parts = [p.text for p in llm_response.content.parts if p.text]

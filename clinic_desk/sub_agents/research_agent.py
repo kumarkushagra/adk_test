@@ -11,6 +11,7 @@ research_agent = Agent(
         model="ollama_chat/qwen3.5:9b",
         api_base="http://localhost:11434",
         num_ctx=16384,
+        think=False,
     ),
     name='research_agent',
     description=(

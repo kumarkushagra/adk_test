@@ -4,23 +4,26 @@ from google.adk.models.lite_llm import LiteLlm
 from google.adk.tools.agent_tool import AgentTool
 
 from .guardrails.agent_guardrails import post_llm_guardrail, pre_llm_guardrail
+from .sub_agents.desk_agent import desk_agent
 from .sub_agents.research_agent import research_agent
 
 root_agent = Agent(
     model=LiteLlm(
         model="ollama_chat/qwen3.5:9b",
         api_base="http://localhost:11434",
-        num_ctx=16384,
+        # num_ctx=16384,
+        think=False,
     ),
     name='root_agent',
     description='A helpful clinic desk assistant for user questions.',
     instruction=(
         'Answer user questions to the best of your knowledge. '
-        'When a question needs up-to-date, factual, or web-verified information, '
-        'delegate to `research_agent` and base your answer on its findings, '
-        'citing the source URLs it provides.'
+        'For clinic operations (checking doctors, looking up/adding patients, '
+        'or booking/updating/cancelling appointments), delegate to `desk_agent`. '
+        'For up-to-date medical or web-verified information, delegate to '
+        '`research_agent` and cite the source URLs it provides.'
     ),
-    tools=[AgentTool(agent=research_agent)],
+    tools=[AgentTool(agent=desk_agent), AgentTool(agent=research_agent)],
     before_model_callback=pre_llm_guardrail,
     after_model_callback=post_llm_guardrail,
 )
